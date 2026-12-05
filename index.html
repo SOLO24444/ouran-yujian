@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f4f0e8">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="偶然遇见">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>偶然遇见</title>
+<style>
+:root{--paper:#f4f0e8;--ink:#25241f;--muted:#77736b;--line:#d9d3c8;--accent:#7c4937}
+*{box-sizing:border-box} body{margin:0;background:var(--paper);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB",sans-serif}
+header{padding:calc(env(safe-area-inset-top) + 18px) 22px 12px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line)}
+.brand{font-family:Georgia,serif;font-size:22px;letter-spacing:2px}.sub{font-size:11px;color:var(--muted);letter-spacing:1px}
+main{max-width:680px;margin:auto;padding:24px 22px 110px}
+.kicker{font-size:11px;letter-spacing:2px;color:var(--accent);margin:6px 0 14px}
+h1{font-family:Georgia,"Songti SC",serif;font-weight:500;font-size:30px;line-height:1.28;margin:0 0 12px}
+.meta{font-size:12px;color:var(--muted);margin-bottom:22px}
+.cover{width:100%;aspect-ratio:16/9;background:#ded8cc;border-radius:2px;object-fit:cover;display:block;margin-bottom:24px}
+.article{font-family:"Songti SC","Noto Serif CJK SC",serif;font-size:17px;line-height:1.95;letter-spacing:.15px}
+.article p{margin:0 0 17px}.article h2{font-family:-apple-system,sans-serif;font-size:18px;font-weight:600;margin:28px 0 12px}
+.article blockquote{margin:20px 0;padding:2px 0 2px 16px;border-left:2px solid var(--accent);color:#615b52}
+.sources{font-family:-apple-system,sans-serif;border-top:1px solid var(--line);margin-top:28px;padding-top:18px;font-size:12px;line-height:1.8;color:var(--muted)}
+nav{position:fixed;bottom:0;left:0;right:0;background:rgba(244,240,232,.96);backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:12px 18px calc(env(safe-area-inset-bottom) + 12px);display:flex;gap:10px;justify-content:center}
+button{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:3px;padding:13px 16px;font-size:14px;min-height:46px}
+button.primary{background:var(--ink);color:var(--paper);border-color:var(--ink);flex:1;max-width:260px}
+button.small{padding:9px 12px;min-height:38px;font-size:12px}
+.tabs{display:flex;gap:20px;padding:16px 22px 0;max-width:680px;margin:auto}
+.tabs button{border:0;border-bottom:1px solid transparent;border-radius:0;padding:8px 0;color:var(--muted)}
+.tabs button.active{color:var(--ink);border-color:var(--accent)}
+.listitem{padding:17px 0;border-bottom:1px solid var(--line)}.listitem strong{display:block;font-family:Georgia,"Songti SC",serif;font-size:19px;font-weight:500;margin-bottom:6px}.listitem span{font-size:12px;color:var(--muted)}
+.empty{color:var(--muted);font-size:14px;padding:36px 0}
+footer{text-align:center;color:var(--muted);font-size:11px;margin-top:36px}
+@media(min-width:700px){main{padding-top:38px}h1{font-size:38px}}
+</style>
+</head>
+<body>
+<header><div class="brand">偶然遇见</div><div class="sub">一份随手翻开的文化小刊</div></header>
+<div class="tabs">
+<button id="tab-read" class="active" onclick="setView('read')">阅读</button>
+<button id="tab-history" onclick="setView('history')">遇见记录</button>
+<button id="tab-saved" onclick="setView('saved')">收藏</button>
+</div>
+<main id="app"></main>
+<nav id="controls">
+<button class="small" id="saveBtn" onclick="toggleSave()">☆ 收藏</button>
+<button class="primary" onclick="nextIssue()">再遇见一个</button>
+</nav>
+<script>
+const issues = [
+{ id:"brancusi", kicker:"艺术史 / 法律史", title:"一只不像鸟的鸟，和一场美国海关官司", meta:"布朗库西 · 1926—1928", image:"https://upload.wikimedia.org/wikipedia/commons/thumb/7/7b/Brancusi-Bird-in-Space.jpg/800px-Brancusi-Bird-in-Space.jpg", paragraphs:[
+"1926年，一件青铜雕塑从巴黎运往纽约，准备在布鲁默画廊展出。它叫《空间中的鸟》（Bird in Space），作者是罗马尼亚裔雕塑家康斯坦丁·布朗库西。",
+"这件作品没有羽毛、翅膀或鸟喙。它的形态高度抽象，几乎无法辨认出鸟的具体形象。美国海关检查人员认为它不符合当时对雕塑的理解，因而拒绝按艺术品免税。",
+"布朗库西方面提起诉讼。庭审中，摄影师爱德华·斯泰肯、雕塑家雅各布·爱泼斯坦等人出庭作证，解释现代雕塑为何不必模仿自然物的外形。",
+"1928年，美国海关法院判布朗库西胜诉。判决承认，现代艺术已经发展出新的表达方式，法律不能只用传统的写实标准判断一件作品是否属于艺术。"
+], sources:"入门线索：MoMA 关于 Brancusi v. United States 的档案与策展资料；美国海关法院 1928 年判决。此处为原型演示文本，正式版本上线前应逐条补齐可点击的原始出处。"},
+{ id:"leeuwenhoek", kicker:"科学史 / 日常生活", title:"一个布商，为什么整天盯着水滴看？", meta:"列文虎克 · 17世纪", image:"https://upload.wikimedia.org/wikipedia/commons/thumb/6/6e/Antonie_van_Leeuwenhoek.png/640px-Antonie_van_Leeuwenhoek.png", paragraphs:[
+"安东尼·范·列文虎克原本是荷兰代尔夫特的一名布商。他的工作需要检查布料纤维，因此对放大镜片产生了兴趣。",
+"他后来磨制出性能很高的单片透镜，用它观察雨水、牙垢、胡椒浸液和各种微小物体。他把观察结果写信寄给英国皇家学会。",
+"在这些信件里，他描述了肉眼看不见的微小生命。今天人们通常把他视为微生物学的重要先驱之一。",
+"这段经历有个朴素的起点：他并不是先决定要发现一个新世界，再去寻找工具。他只是把手边的一件工具磨得越来越好，最后看见了此前无人描述过的东西。"
+], sources:"参考方向：英国皇家学会档案、列文虎克致皇家学会书信，以及科学史研究。此条为演示内容，正式版本应补充具体信件日期和档案链接。"},
+{ id:"hammershoi", kicker:"绘画 / 丹麦艺术", title:"维尔赫姆·哈默修伊画里的房间", meta:"Vilhelm Hammershøi · 1864—1916", image:"https://upload.wikimedia.org/wikipedia/commons/thumb/8/8b/Vilhelm_Hammersh%C3%B8i_-_Interior_with_Young_Woman_Seen_from_the_Back_-_Google_Art_Project.jpg/800px-Vilhelm_Hammersh%C3%B8i_-_Interior_with_Young_Woman_Seen_from_the_Back_-_Google_Art_Project.jpg", paragraphs:[
+"丹麦画家维尔赫姆·哈默修伊常画室内。房间里有门、墙、桌椅，有时还有一个背对观众的人。",
+"画面通常没有明显的戏剧事件。灰白、褐色和暗绿色占据大部分空间，家具和门框把视线引向更深处的房间。",
+"他反复描绘哥本哈根斯特兰德街30号的住所。相同的房间、门和家具在不同作品中出现，像是对一个固定空间进行多次观察。",
+"看这些画时，不妨留意门：它们经常开着，但门后未必提供一个明确的答案。"
+], sources:"参考方向：丹麦国家美术馆（SMK）及奥赛博物馆的哈默修伊馆藏资料。图片及作品版本应在正式刊物中逐项核对。"}
+];
+let current=0, view="read";
+const app=document.getElementById("app");
+const history=JSON.parse(localStorage.getItem("oy_history")||"[]");
+const saved=JSON.parse(localStorage.getItem("oy_saved")||"[]");
+function persist(){localStorage.setItem("oy_history",JSON.stringify(history));localStorage.setItem("oy_saved",JSON.stringify(saved))}
+function render(){
+ document.querySelectorAll(".tabs button").forEach(b=>b.classList.remove("active"));
+ document.getElementById("tab-"+view).classList.add("active");
+ const controls=document.getElementById("controls");
+ if(view==="read"){
+  controls.style.display="flex"; const x=issues[current];
+  document.getElementById("saveBtn").textContent=saved.includes(x.id)?"★ 已收藏":"☆ 收藏";
+  app.innerHTML=`<div class="kicker">${x.kicker}</div><h1>${x.title}</h1><div class="meta">${x.meta}</div><img class="cover" src="${x.image}" onerror="this.style.display='none'"><article class="article">${x.paragraphs.map(p=>`<p>${p}</p>`).join("")}</article><div class="sources">${x.sources}</div><footer>偶然遇见 · 原型体验版</footer>`;
+ }else{
+  controls.style.display="none";
+  const ids=view==="history"?history:saved;
+  const title=view==="history"?"遇见记录":"我的收藏";
+  app.innerHTML=`<div class="kicker">个人书架</div><h1>${title}</h1>`+(ids.length?ids.slice().reverse().map(id=>{const x=issues.find(i=>i.id===id);return x?`<div class="listitem" onclick="openIssue('${id}')"><strong>${x.title}</strong><span>${x.kicker} · ${x.meta}</span></div>`:""}).join(""):`<div class="empty">这里还没有内容。回到阅读，遇见一篇喜欢的文章吧。</div>`);
+ }
+}
+function setView(v){view=v;render()}
+function openIssue(id){current=issues.findIndex(x=>x.id===id);if(current<0)current=0;if(!history.includes(id))history.push(id);persist();view="read";render()}
+function nextIssue(){let next=current;while(issues.length>1&&next===current)next=Math.floor(Math.random()*issues.length);current=next;const id=issues[current].id;if(!history.includes(id))history.push(id);persist();view="read";render()}
+function toggleSave(){const id=issues[current].id;const i=saved.indexOf(id);if(i>=0)saved.splice(i,1);else saved.push(id);persist();render()}
+if(!history.includes(issues[0].id))history.push(issues[0].id);persist();render();
+if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}))}
+</script>
+</body></html>
